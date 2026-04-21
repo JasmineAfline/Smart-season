@@ -31,8 +31,10 @@ class FieldController extends Controller
 
     // 3. DELETE a field (Delete)
     public function destroy(Field $field)
-    {
-        $field->delete();
-        return response()->json(null, 204);
-    }
+{
+    $field->delete();
+
+    // Return a 200 OK response so React knows it worked
+    return response()->json(['message' => 'Field deleted successfully'], 200);
+}
 }

@@ -29,6 +29,20 @@ class FieldController extends Controller
         return response()->json($field, 201);
     }
 
+    public function update(Request $request, Field $field)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'crop_type' => 'required|string',
+            'planting_date' => 'required|date',
+            'area_size' => 'required|numeric',
+        ]);
+
+        $field->update($validated);
+
+        return response()->json($field);
+    }
+
     // 3. DELETE a field (Delete)
     public function destroy(Field $field)
 {

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 
 function App() {
   const [fields, setFields] = useState([])
+  const [editingId, setEditingId] = useState(null) // Track if we are editing
   const [formData, setFormData] = useState({
     name: '', crop_type: '', planting_date: '', area_size: '', user_id: 1 
   })
@@ -10,104 +11,105 @@ function App() {
     fetch('http://127.0.0.1:8000/api/fields')
       .then(res => res.json())
       .then(data => setFields(data))
-      .catch(err => console.error("Fetch error:", err))
   }
 
   useEffect(() => { fetchFields() }, [])
 
+  // Handle Form Submission (Both Create and Update)
   const handleSubmit = async (e) => {
     e.preventDefault()
+    const url = editingId 
+      ? `http://127.0.0.1:8000/api/fields/${editingId}` 
+      : 'http://127.0.0.1:8000/api/fields'
+    
+    const method = editingId ? 'PUT' : 'POST'
+
     try {
-      const response = await fetch('http://127.0.0.1:8000/api/fields', {
-        method: 'POST',
+      const response = await fetch(url, {
+        method: method,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData)
       })
+
       if (response.ok) {
         setFormData({ name: '', crop_type: '', planting_date: '', area_size: '', user_id: 1 })
+        setEditingId(null)
         fetchFields()
       }
-    } catch (err) { console.error("Submit error:", err) }
+    } catch (err) { console.error("Error saving field:", err) }
+  }
+
+  // Load field data into form for editing
+  const startEdit = (field) => {
+    setEditingId(field.id)
+    setFormData({
+      name: field.name,
+      crop_type: field.crop_type,
+      planting_date: field.planting_date,
+      area_size: field.area_size,
+      user_id: 1
+    })
   }
 
   const handleDelete = async (id) => {
-    if (window.confirm("Delete this field record?")) {
+    if (window.confirm("Delete this field?")) {
       await fetch(`http://127.0.0.1:8000/api/fields/${id}`, { method: 'DELETE' });
-      setFields(fields.filter(f => f.id !== id));
+      fetchFields()
     }
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 font-sans text-gray-900">
-      {/* 1. NAVIGATION BAR */}
-      <nav className="bg-green-700 text-white p-4 shadow-lg">
+    <div className="min-h-screen bg-gray-50 font-sans">
+      <nav className="bg-green-700 text-white p-4 shadow-lg mb-8">
         <div className="max-w-6xl mx-auto flex justify-between items-center">
-          <h1 className="text-2xl font-bold tracking-tight">SmartSeason <span className="font-light text-green-200">| Agent</span></h1>
-          <div className="flex items-center gap-4">
-            <span className="text-sm bg-green-800 px-3 py-1 rounded-full text-green-100">Agent Afline</span>
-          </div>
+          <h1 className="text-2xl font-bold">SmartSeason</h1>
         </div>
       </nav>
 
       <main className="max-w-6xl mx-auto p-6 grid grid-cols-1 lg:grid-cols-3 gap-8">
-        
-        {/* 2. FORM SECTION (1 Column) */}
+        {/* FORM */}
         <div className="lg:col-span-1">
-          <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 sticky top-6">
-            <h3 className="text-lg font-semibold mb-4 text-gray-700">Register New Field</h3>
+          <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+            <h3 className="text-lg font-bold mb-4">
+              {editingId ? "Edit Field Details" : "Register New Field"}
+            </h3>
             <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label className="text-xs font-bold text-gray-500 uppercase">Field Name</label>
-                <input type="text" className="w-full p-2 border rounded mt-1 focus:ring-2 focus:ring-green-500 outline-none" 
-                  value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} required />
-              </div>
-              <div>
-                <label className="text-xs font-bold text-gray-500 uppercase">Crop Type</label>
-                <input type="text" className="w-full p-2 border rounded mt-1 focus:ring-2 focus:ring-green-500 outline-none" 
-                  value={formData.crop_type} onChange={e => setFormData({...formData, crop_type: e.target.value})} required />
-              </div>
+              <input type="text" placeholder="Field Name" className="w-full p-2 border rounded" 
+                value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} required />
+              
+              <input type="text" placeholder="Crop Type" className="w-full p-2 border rounded" 
+                value={formData.crop_type} onChange={e => setFormData({...formData, crop_type: e.target.value})} required />
+              
               <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="text-xs font-bold text-gray-500 uppercase">Size (Ha)</label>
-                  <input type="number" className="w-full p-2 border rounded mt-1 focus:ring-2 focus:ring-green-500 outline-none" 
-                    value={formData.area_size} onChange={e => setFormData({...formData, area_size: e.target.value})} required />
-                </div>
-                <div>
-                  <label className="text-xs font-bold text-gray-500 uppercase">Date</label>
-                  <input type="date" className="w-full p-2 border rounded mt-1 focus:ring-2 focus:ring-green-500 outline-none text-sm" 
-                    value={formData.planting_date} onChange={e => setFormData({...formData, planting_date: e.target.value})} required />
-                </div>
+                <input type="number" placeholder="Size" className="w-full p-2 border rounded" 
+                  value={formData.area_size} onChange={e => setFormData({...formData, area_size: e.target.value})} required />
+                <input type="date" className="w-full p-2 border rounded text-sm" 
+                  value={formData.planting_date} onChange={e => setFormData({...formData, planting_date: e.target.value})} required />
               </div>
-              <button type="submit" className="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-lg transition-colors shadow-md">
-                Add Field to System
+
+              <button type="submit" className={`w-full text-white font-bold py-2 rounded shadow ${editingId ? 'bg-blue-600' : 'bg-green-600'}`}>
+                {editingId ? "Update Field" : "Add Field"}
               </button>
+
+              {editingId && (
+                <button type="button" onClick={() => {setEditingId(null); setFormData({name:'', crop_type:'', planting_date:'', area_size:'', user_id:1})}} 
+                        className="w-full text-gray-500 text-sm mt-2">Cancel Edit</button>
+              )}
             </form>
           </div>
         </div>
 
-        {/* 3. LIST SECTION (2 Columns) */}
+        {/* LIST */}
         <div className="lg:col-span-2">
-          <div className="flex justify-between items-center mb-6">
-            <h3 className="text-xl font-bold text-gray-800">Managed Fields</h3>
-            <span className="text-gray-500 text-sm font-medium">{fields.length} Active Records</span>
-          </div>
-
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {fields.map(field => (
-              <div key={field.id} className="bg-white p-5 rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
-                <div className="flex justify-between start mb-2">
-                  <h4 className="font-bold text-lg text-green-900">{field.name}</h4>
-                  <span className="bg-green-100 text-green-700 text-[10px] px-2 py-1 rounded-full font-bold uppercase">Healthy</span>
-                </div>
-                <div className="text-sm text-gray-600 space-y-1">
-                  <p>🌾 <span className="font-medium">Crop:</span> {field.crop_type}</p>
-                  <p>📏 <span className="font-medium">Area:</span> {field.area_size} Hectares</p>
-                  <p>📅 <span className="font-medium">Planted:</span> {field.planting_date}</p>
-                </div>
-                <div className="mt-4 pt-4 border-t border-gray-50 flex justify-end">
-                  <button onClick={() => handleDelete(field.id)} className="text-red-500 hover:text-red-700 text-xs font-bold uppercase tracking-wider">
-                    Remove Field
-                  </button>
+              <div key={field.id} className="bg-white p-5 rounded-xl border border-gray-100 shadow-sm">
+                <h4 className="font-bold text-lg">{field.name}</h4>
+                <p className="text-sm text-gray-600">{field.crop_type} — {field.area_size} Ha</p>
+                
+                <div className="mt-4 flex justify-between border-t pt-4">
+                  <button onClick={() => startEdit(field)} className="text-blue-600 font-bold text-sm">Edit</button>
+                  <button onClick={() => handleDelete(field.id)} className="text-red-500 font-bold text-sm">Delete</button>
                 </div>
               </div>
             ))}

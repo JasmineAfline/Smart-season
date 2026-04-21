@@ -1,0 +1,38 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Models\Field;
+use Illuminate\Http\Request;
+
+class FieldController extends Controller
+{
+    // 1. GET all fields (Read)
+    public function index()
+    {
+        return response()->json(Field::all());
+    }
+
+    // 2. POST a new field (Create)
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string',
+            'crop_type' => 'required|string',
+            'planting_date' => 'required|date',
+            'area_size' => 'required|numeric',
+            'user_id' => 'required|exists:users,id'
+        ]);
+
+        $field = Field::create($validated);
+        return response()->json($field, 201);
+    }
+
+    // 3. DELETE a field (Delete)
+    public function destroy(Field $field)
+    {
+        $field->delete();
+        return response()->json(null, 204);
+    }
+}

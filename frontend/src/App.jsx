@@ -50,7 +50,6 @@ function App() {
     e.preventDefault()
     const url = editingId ? `http://127.0.0.1:8000/api/fields/${editingId}` : 'http://127.0.0.1:8000/api/fields'
     
-    // Logic: If Admin provided a user_id, use it. Otherwise, use current user's ID.
     const submissionData = {
       ...formData,
       user_id: formData.user_id || user.id
@@ -96,7 +95,7 @@ function App() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-green-50 p-4">
         <div className="bg-white p-8 rounded-2xl shadow-xl w-full max-w-md border border-green-100 text-center">
-          <h2 className="text-3xl font-bold text-green-800 mb-2">SmartSeason</h2>
+          <h2 className="text-3xl font-bold text-green-800 mb-2 tracking-tight">SmartSeason</h2>
           <p className="text-gray-500 mb-6 font-medium">Field Management System</p>
           <form onSubmit={handleLogin} className="space-y-4">
             <input type="email" placeholder="Email" className="w-full p-3 border rounded-lg outline-none focus:ring-2 focus:ring-green-500"
@@ -114,50 +113,52 @@ function App() {
     <div className="min-h-screen bg-gray-50 font-sans pb-12 text-gray-900">
       <nav className="bg-green-700 text-white p-4 shadow-lg mb-8">
         <div className="max-w-6xl mx-auto flex justify-between items-center">
-          <h1 className="text-2xl font-bold tracking-tight">SmartSeason <span className="font-light text-green-200">| {user.role.toUpperCase()}</span></h1>
+          <h1 className="text-2xl font-bold tracking-tight uppercase">SmartSeason <span className="font-light text-green-200">| {user.role}</span></h1>
           <div className="flex items-center gap-4">
             <span className="text-sm font-medium">{user.name}</span>
-            <button onClick={handleLogout} className="bg-green-800 px-3 py-1 rounded-md text-xs hover:bg-red-700">Logout</button>
+            <button onClick={handleLogout} className="bg-green-800 px-3 py-1 rounded-md text-xs font-bold hover:bg-red-700 transition-colors">Logout</button>
           </div>
         </div>
       </nav>
 
+      {/* --- PREMIUM DASHBOARD STATS --- */}
       {user.role === 'admin' && (
-        <div className="max-w-6xl mx-auto px-4 mb-6 grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="bg-white p-4 rounded-xl shadow-sm border-t-4 border-green-500">
-            <p className="text-gray-400 text-xs font-bold uppercase">Total Fields</p>
-            <p className="text-2xl font-black">{fields.length}</p>
+        <div className="max-w-6xl mx-auto px-4 mb-8 grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="bg-white p-6 rounded-2xl shadow-sm border-l-8 border-green-500 hover:shadow-md transition-shadow">
+            <p className="text-gray-400 text-xs font-black uppercase tracking-wider">Total Estate</p>
+            <p className="text-3xl font-black text-gray-800">{fields.length} <span className="text-sm font-normal text-gray-400">Fields</span></p>
           </div>
-          <div className="bg-white p-4 rounded-xl shadow-sm border-t-4 border-red-500">
-            <p className="text-gray-400 text-xs font-bold uppercase">At Risk</p>
-            <p className="text-2xl font-black text-red-600">{fields.filter(f => f.status === 'At Risk').length}</p>
+          <div className={`bg-white p-6 rounded-2xl shadow-sm border-l-8 border-red-500 transition-all ${fields.filter(f => f.status === 'At Risk').length > 0 ? 'ring-2 ring-red-100 animate-pulse' : ''}`}>
+            <p className="text-gray-400 text-xs font-black uppercase tracking-wider text-red-400">Action Required</p>
+            <p className="text-3xl font-black text-red-600">{fields.filter(f => f.status === 'At Risk').length} <span className="text-sm font-normal text-gray-400">At Risk</span></p>
           </div>
-          <div className="bg-white p-4 rounded-xl shadow-sm border-t-4 border-blue-500">
-            <p className="text-gray-400 text-xs font-bold uppercase">Ready to Harvest</p>
-            <p className="text-2xl font-black text-blue-600">{fields.filter(f => f.stage === 'Ready').length}</p>
+          <div className="bg-white p-6 rounded-2xl shadow-sm border-l-8 border-blue-500 hover:shadow-md transition-shadow">
+            <p className="text-gray-400 text-xs font-black uppercase tracking-wider text-blue-400">Harvest Success</p>
+            <p className="text-3xl font-black text-blue-600">{fields.filter(f => f.status === 'Completed').length} <span className="text-sm font-normal text-gray-400">Completed</span></p>
           </div>
         </div>
       )}
 
       <main className="max-w-6xl mx-auto px-4 grid grid-cols-1 lg:grid-cols-3 gap-8">
+        {/* Form Section */}
         <div className="lg:col-span-1">
-          <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 sticky top-6">
-            <h3 className="text-lg font-bold mb-4">{editingId ? "Update Progress" : "Add New Field"}</h3>
+          <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 sticky top-6">
+            <h3 className="text-lg font-black uppercase tracking-tight mb-4 text-gray-700">{editingId ? "Update Progress" : "Register Field"}</h3>
             <form onSubmit={handleSubmit} className="space-y-4 text-sm">
-               <input type="text" className="w-full p-2 border rounded" placeholder="Field Name"
+               <input type="text" className="w-full p-3 border rounded-xl bg-gray-50 focus:ring-2 focus:ring-green-500 outline-none transition-all" placeholder="Field Name"
                   value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} 
                   disabled={user.role !== 'admin' && editingId !== null} required />
                
-               <input type="text" className="w-full p-2 border rounded" placeholder="Crop Type"
+               <input type="text" className="w-full p-3 border rounded-xl bg-gray-50 focus:ring-2 focus:ring-green-500 outline-none transition-all" placeholder="Crop Type"
                   value={formData.crop_type} onChange={e => setFormData({...formData, crop_type: e.target.value})} 
                   disabled={user.role !== 'admin' && editingId !== null} required />
                
                <div className="grid grid-cols-2 gap-2">
-                 <input type="number" className="w-full p-2 border rounded" placeholder="Size (Ha)"
+                 <input type="number" className="w-full p-3 border rounded-xl bg-gray-50 focus:ring-2 focus:ring-green-500 outline-none transition-all" placeholder="Size (Ha)"
                     value={formData.area_size} onChange={e => setFormData({...formData, area_size: e.target.value})} 
                     disabled={user.role !== 'admin' && editingId !== null} required />
                  
-                 <select className="w-full p-2 border rounded font-bold" 
+                 <select className="w-full p-3 border rounded-xl bg-gray-50 focus:ring-2 focus:ring-green-500 outline-none transition-all font-bold" 
                     value={formData.stage} onChange={e => setFormData({...formData, stage: e.target.value})}>
                       <option value="Planted">Planted</option>
                       <option value="Growing">Growing</option>
@@ -166,50 +167,96 @@ function App() {
                  </select>
                </div>
 
-               <input type="date" className="w-full p-2 border rounded" 
+               <input type="date" className="w-full p-3 border rounded-xl bg-gray-50 focus:ring-2 focus:ring-green-500 outline-none transition-all" 
                   value={formData.planting_date} onChange={e => setFormData({...formData, planting_date: e.target.value})} 
                   disabled={user.role !== 'admin' && editingId !== null} required />
 
                {user.role === 'admin' && (
                  <div>
-                   <label className="text-[10px] text-gray-400 font-bold uppercase">Assign Agent ID</label>
-                   <input type="number" className="w-full p-2 border rounded bg-yellow-50"
-                    value={formData.user_id} onChange={e => setFormData({...formData, user_id: e.target.value})} placeholder="e.g. 2" />
+                   <label className="text-[10px] text-gray-400 font-black uppercase ml-1">Assign Agent ID</label>
+                   <input type="number" className="w-full p-3 border rounded-xl bg-yellow-50 focus:ring-2 focus:ring-yellow-400 outline-none transition-all"
+                    value={formData.user_id} onChange={e => setFormData({...formData, user_id: e.target.value})} placeholder="Agent #ID" />
                  </div>
                )}
 
-               <textarea className="w-full p-2 border rounded h-24" placeholder="Notes" 
+               <textarea className="w-full p-3 border rounded-xl bg-gray-50 focus:ring-2 focus:ring-green-500 outline-none transition-all h-24" placeholder="Observation Notes..." 
                   value={formData.notes || ''} onChange={e => setFormData({...formData, notes: e.target.value})} />
                
-               <button className="w-full bg-green-600 text-white font-bold py-3 rounded shadow hover:bg-green-700">
-                {editingId ? "Save Changes" : "Create Field"}
+               <button className="w-full bg-green-600 text-white font-black py-4 rounded-xl shadow-lg hover:bg-green-700 hover:-translate-y-1 transition-all uppercase tracking-wider">
+                {editingId ? "Save Updates" : "Create Field"}
                </button>
-               {editingId && <button type="button" onClick={resetForm} className="w-full text-gray-400 text-xs mt-2 underline">Cancel</button>}
+               {editingId && <button type="button" onClick={resetForm} className="w-full text-gray-400 text-xs font-bold mt-2 hover:text-red-500 transition-colors underline">Cancel Edit</button>}
             </form>
           </div>
         </div>
 
+        {/* List Section */}
         <div className="lg:col-span-2">
-          <h3 className="text-xl font-bold mb-6 text-gray-700">{user.role === 'admin' ? "Global List" : "My Fields"}</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {fields.map(field => (
-              <div key={field.id} className="bg-white p-5 rounded-xl border border-gray-100 shadow-sm flex flex-col justify-between">
-                <div>
-                  <div className="flex justify-between items-start">
-                    <h4 className="font-bold text-lg text-gray-800">{field.name}</h4>
-                    <span className={`text-[10px] px-2 py-1 rounded font-bold uppercase border ${field.status === 'At Risk' ? 'bg-red-50 text-red-600 border-red-100' : 'bg-green-50 text-green-700 border-green-100'}`}>
-                      {field.status}
-                    </span>
+          <h3 className="text-xl font-black mb-6 text-gray-700 uppercase tracking-tight">{user.role === 'admin' ? "Global Monitor" : "My Assigned Fields"}</h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {fields.map(field => {
+              const stages = ['Planted', 'Growing', 'Ready', 'Harvested'];
+              const progress = ((stages.indexOf(field.stage) + 1) / stages.length) * 100;
+              
+              return (
+                <div key={field.id} className="bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-xl transition-all duration-300">
+                  <div className={`h-2 w-full ${field.status === 'At Risk' ? 'bg-red-500' : field.status === 'Completed' ? 'bg-blue-500' : 'bg-green-500'}`}></div>
+                  <div className="p-6">
+                    <div className="flex justify-between items-start mb-4">
+                      <div>
+                        <h4 className="font-black text-xl text-gray-800 leading-tight">{field.name}</h4>
+                        <p className="text-xs font-black text-green-600 uppercase tracking-widest">{field.crop_type}</p>
+                      </div>
+                      <span className={`text-[10px] px-3 py-1 rounded-full font-black uppercase border-2 ${
+                        field.status === 'At Risk' ? 'bg-red-50 text-red-600 border-red-200' : 
+                        field.status === 'Completed' ? 'bg-blue-50 text-blue-600 border-blue-200' : 
+                        'bg-green-50 text-green-700 border-green-200'
+                      }`}>
+                        {field.status}
+                      </span>
+                    </div>
+
+                    <div className="mb-4">
+                      <div className="flex justify-between text-[10px] font-black text-gray-400 uppercase mb-1">
+                        <span>Cycle Progress</span>
+                        <span>{field.stage}</span>
+                      </div>
+                      <div className="w-full bg-gray-100 h-2 rounded-full overflow-hidden">
+                        <div className="bg-green-500 h-full transition-all duration-1000" style={{ width: `${progress}%` }}></div>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4 mb-4 bg-gray-50 p-3 rounded-xl">
+                       <div>
+                          <p className="text-[9px] font-black text-gray-400 uppercase">Planting Date</p>
+                          <p className="text-xs font-bold text-gray-700">{field.planting_date}</p>
+                       </div>
+                       <div>
+                          <p className="text-[9px] font-black text-gray-400 uppercase">Land Area</p>
+                          <p className="text-xs font-bold text-gray-700">{field.area_size} Ha</p>
+                       </div>
+                    </div>
+
+                    {field.notes && (
+                      <div className="mb-6 p-3 bg-yellow-50 rounded-lg border-l-4 border-yellow-400 text-[11px] text-gray-600 italic">
+                        "{field.notes}"
+                      </div>
+                    )}
+
+                    <div className="flex justify-between items-center border-t pt-4">
+                      <button onClick={() => {setEditingId(field.id); setFormData({...field})}} className="bg-gray-100 hover:bg-blue-600 hover:text-white text-gray-600 px-4 py-2 rounded-lg text-xs font-black transition-all uppercase">
+                        Update
+                      </button>
+                      {user.role === 'admin' && (
+                        <button onClick={() => handleDelete(field.id)} className="text-gray-300 hover:text-red-600 text-[10px] font-black uppercase tracking-widest transition-colors">
+                          Delete
+                        </button>
+                      )}
+                    </div>
                   </div>
-                  <p className="text-xs text-gray-500 mt-1">{field.crop_type} • <span className="text-green-600 font-bold">{field.stage}</span></p>
-                  {field.notes && <div className="mt-3 p-2 bg-gray-50 rounded text-xs italic border-l-2 border-green-400">"{field.notes}"</div>}
                 </div>
-                <div className="mt-6 flex justify-between border-t pt-4">
-                  <button onClick={() => {setEditingId(field.id); setFormData({...field})}} className="text-blue-600 text-xs font-bold uppercase">Update</button>
-                  {user.role === 'admin' && <button onClick={() => handleDelete(field.id)} className="text-red-300 hover:text-red-600 text-xs font-bold uppercase">Delete</button>}
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </main>

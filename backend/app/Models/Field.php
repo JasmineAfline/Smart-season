@@ -15,17 +15,26 @@ class Field extends Model
     ];
 
     
-   protected static function booted()
+ protected static function booted()
 {
     static::saving(function ($field) {
+        
         $plantingDate = \Carbon\Carbon::parse($field->planting_date);
         $daysSincePlanting = $plantingDate->diffInDays(now());
 
+       
         
-        if ($daysSincePlanting > 90 && !in_array($field->stage, ['Ready', 'Harvested'])) {
+      
+        if ($field->stage === 'Harvested') {
+            $field->status = 'Completed';
+        } 
+        
+        elseif ($daysSincePlanting > 90 && !in_array($field->stage, ['Ready', 'Harvested'])) {
             $field->status = 'At Risk';
-        } else {
-            $field->status = 'Healthy'; 
+        } 
+       
+        else {
+            $field->status = 'Active';
         }
     });
 }

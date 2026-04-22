@@ -5,54 +5,67 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Field;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class FieldController extends Controller
 {
-    // 1. GET all fields (Read)
-    public function index()
+    public function index(Request $request)
     {
-        return response()->json(Field::all());
+        $user = $request->user();
+        
+        // Admin sees all, Agent sees only their assigned fields
+        if ($user->role === 'admin') {
+            return response()->json(Field::all());
+        }
+
+        return response()->json(Field::where('user_id', $user->id)->get());
     }
 
-    // 2. POST a new field (Create)
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'name' => 'required|string',
-            'crop_type' => 'required|string',
-            'planting_date' => 'required|date',
-            'area_size' => 'required|numeric',
-            'user_id' => 'required|exists:users,id',
-            'stage' => 'string', 
-            'notes' => 'nullable|string'
-        ]);
+        try {
+            $validated = $request->validate([
+                'name' => 'required|string',
+                'crop_type' => 'required|string',
+                'planting_date' => 'required|date',
+                'area_size' => 'required|numeric',
+                'stage' => 'required|string',
+                'notes' => 'nullable|string',
+                'user_id' => 'required|exists:users,id',
+            ]);
 
-        $field = Field::create($validated);
-        return response()->json($field, 201);
+            $field = Field::create($validated);
+            return response()->json($field, 201);
+
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
     }
 
     public function update(Request $request, Field $field)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'crop_type' => 'required|string',
-            'planting_date' => 'required|date',
-            'area_size' => 'required|numeric',
-            'stage' => 'string',
-            'notes' => 'nullable|string'
-        ]);
+        try {
+            $validated = $request->validate([
+                'name' => 'sometimes|string',
+                'crop_type' => 'sometimes|string',
+                'planting_date' => 'sometimes|date',
+                'area_size' => 'sometimes|numeric',
+                'stage' => 'sometimes|string',
+                'notes' => 'nullable|string',
+                'user_id' => 'sometimes|exists:users,id',
+            ]);
 
-        $field->update($validated);
+            $field->update($validated);
+            return response()->json($field);
 
-        return response()->json($field);
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
     }
 
-    // 3. DELETE a field (Delete)
     public function destroy(Field $field)
-{
-    $field->delete();
-
-    // Return a 200 OK response so React knows it worked
-    return response()->json(['message' => 'Field deleted successfully'], 200);
-}
+    {
+        $field->delete();
+        return response()->json(['message' => 'Deleted successfully']);
+    }
 }

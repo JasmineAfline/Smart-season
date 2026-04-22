@@ -22,7 +22,9 @@ class FieldController extends Controller
             'crop_type' => 'required|string',
             'planting_date' => 'required|date',
             'area_size' => 'required|numeric',
-            'user_id' => 'required|exists:users,id'
+            'user_id' => 'required|exists:users,id',
+            'stage' => 'string', 
+            'notes' => 'nullable|string'
         ]);
 
         $field = Field::create($validated);
@@ -36,6 +38,8 @@ class FieldController extends Controller
             'crop_type' => 'required|string',
             'planting_date' => 'required|date',
             'area_size' => 'required|numeric',
+            'stage' => 'string',
+            'notes' => 'nullable|string'
         ]);
 
         $field->update($validated);

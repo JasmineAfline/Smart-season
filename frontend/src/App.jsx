@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react'
 
 function App() {
+  // 1. DYNAMIC API URL: Use the live link when deployed, or localhost when developing
+  const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000/api';
+
   const [token, setToken] = useState(localStorage.getItem('token') || '')
   const [user, setUser] = useState(JSON.parse(localStorage.getItem('user')) || null)
   const [fields, setFields] = useState([])
@@ -14,7 +17,7 @@ function App() {
   const handleLogin = async (e) => {
     e.preventDefault()
     try {
-      const res = await fetch('http://127.0.0.1:8000/api/login', {
+      const res = await fetch(`${API_BASE_URL}/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(loginData)
@@ -36,7 +39,7 @@ function App() {
 
   const fetchFields = () => {
     if (!token) return
-    fetch('http://127.0.0.1:8000/api/fields', {
+    fetch(`${API_BASE_URL}/fields`, {
       headers: { 'Authorization': `Bearer ${token}` }
     })
     .then(res => res.json())
@@ -48,7 +51,8 @@ function App() {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    const url = editingId ? `http://127.0.0.1:8000/api/fields/${editingId}` : 'http://127.0.0.1:8000/api/fields'
+    // Use dynamic URL for PUT or POST
+    const url = editingId ? `${API_BASE_URL}/fields/${editingId}` : `${API_BASE_URL}/fields`
     
     const submissionData = {
       ...formData,
@@ -78,7 +82,7 @@ function App() {
 
   const handleDelete = async (id) => {
     if (window.confirm("Delete field?")) {
-      await fetch(`http://127.0.0.1:8000/api/fields/${id}`, { 
+      await fetch(`${API_BASE_URL}/fields/${id}`, { 
         method: 'DELETE',
         headers: { 'Authorization': `Bearer ${token}` }
       })
@@ -121,7 +125,6 @@ function App() {
         </div>
       </nav>
 
-      {/* --- PREMIUM DASHBOARD STATS --- */}
       {user.role === 'admin' && (
         <div className="max-w-6xl mx-auto px-4 mb-8 grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="bg-white p-6 rounded-2xl shadow-sm border-l-8 border-green-500 hover:shadow-md transition-shadow">
@@ -140,7 +143,6 @@ function App() {
       )}
 
       <main className="max-w-6xl mx-auto px-4 grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Form Section */}
         <div className="lg:col-span-1">
           <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 sticky top-6">
             <h3 className="text-lg font-black uppercase tracking-tight mb-4 text-gray-700">{editingId ? "Update Progress" : "Register Field"}</h3>
@@ -190,7 +192,6 @@ function App() {
           </div>
         </div>
 
-        {/* List Section */}
         <div className="lg:col-span-2">
           <h3 className="text-xl font-black mb-6 text-gray-700 uppercase tracking-tight">{user.role === 'admin' ? "Global Monitor" : "My Assigned Fields"}</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
